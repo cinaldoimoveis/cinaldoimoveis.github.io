@@ -143,11 +143,20 @@
     background:#111; color:#fff; border-color:#111;
   }
    .filters .fbtn[data-filter="reduziu"]{
-     color:#d32f2f; border-color:#d32f2f;
-   }
-   .filters .fbtn[data-filter="reduziu"].is-active{
-     background:#d32f2f; color:#fff; border-color:#d32f2f;
-   }
+  background:#d32f2f;
+  color:#fff;
+  border-color:#d32f2f;
+  font-weight:700;
+}
+.filters .fbtn[data-filter="reduziu"]:hover{
+  background:#c62828;
+  border-color:#c62828;
+}
+.filters .fbtn[data-filter="reduziu"].is-active{
+  background:#b71c1c;
+  color:#fff;
+  border-color:#b71c1c;
+}
    .grid.filtering .card{ transition:opacity .18s ease, transform .18s ease; }
   .card[hidden]{ display:none !important; }
 </style>
