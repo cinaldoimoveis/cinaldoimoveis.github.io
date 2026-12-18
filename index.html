@@ -142,7 +142,13 @@
   .filters .fbtn.is-active{
     background:#111; color:#fff; border-color:#111;
   }
-  .grid.filtering .card{ transition:opacity .18s ease, transform .18s ease; }
+   .filters .fbtn[data-filter="reduziu"]{
+     color:#d32f2f; border-color:#d32f2f;
+   }
+   .filters .fbtn[data-filter="reduziu"].is-active{
+     background:#d32f2f; color:#fff; border-color:#d32f2f;
+   }
+   .grid.filtering .card{ transition:opacity .18s ease, transform .18s ease; }
   .card[hidden]{ display:none !important; }
 </style>
 
@@ -458,6 +464,7 @@
       <button class="fbtn" data-filter="comercial">Comercial</button>
       <button class="fbtn" data-filter="galpao">Galpões</button>
       <button class="fbtn" data-filter="lagoas">Lagoas</button>
+      <button class="fbtn" data-filter="reduziu">↓ Reduziu</button>
       <button class="fbtn" data-filter="vendido">Vendidos</button>
       <button class="fbtn" data-filter="alto-padrao">Alto padrão</button>
     </div>
@@ -4043,7 +4050,9 @@ Ver fotos
     // 🔹 Regras de exibição:
     const show =
       (f === 'vendido' && isSold) ||                              // só vendidos
-      (f !== 'vendido' && !isSold && (f === 'all' || tags.includes(f))); // não vendidos
+      (f !== 'vendido' && !isSold && (f === 'reduziu'
+        ? card.dataset.reduziu === 'true'
+        : (f === 'all' || tags.includes(f)))); // não vendidos
 
     card.hidden = !show;
   });
@@ -4146,7 +4155,9 @@ bar.querySelectorAll('.fbtn').forEach(btn => {
     const isSold = card.classList.contains('sold');
     const tags = getTags(card);
 
-    return !isSold && tags.includes(filter);
+    return !isSold && (filter === 'reduziu'
+      ? card.dataset.reduziu === 'true'
+      : tags.includes(filter));
   });
 
   btn.style.display = hasActiveProperty ? '' : 'none';
@@ -4155,6 +4166,7 @@ bar.querySelectorAll('.fbtn').forEach(btn => {
   const m = location.hash.match(/tipo=([\w-]+)/i);
   const startType = m ? m[1].toLowerCase() : 'all';
   const startBtn = bar.querySelector(`.fbtn[data-filter="${startType}"]`) || bar.querySelector('.fbtn[data-filter="all"]');
+  bar.querySelectorAll('.fbtn').forEach(b => b.classList.remove('is-active'));
   startBtn.classList.add('is-active');
   applyFilter(startType);
 
@@ -5545,6 +5557,7 @@ smartScrollToWithRetries(anchorEl);
   if (isSolo()) return;
   if (!location.hash) return;
 
+  if (location.hash.startsWith('#tipo=')) return;
   const section = document.querySelector(location.hash);
   if (!section) return;
 
@@ -5618,10 +5631,9 @@ document.addEventListener('DOMContentLoaded', ()=>{
       }
 
       /* ======== FILTRO POR TIPO ======== */
-      const okTipo =
-        tipo === 'all' ||
-        tipoCard === tipo ||
-        tags.includes(tipo);
+      const okTipo = tipo === 'reduziu'
+        ? card.dataset.reduziu === 'true'
+        : (tipo === 'all' || tipoCard === tipo || tags.includes(tipo));
 
       card.style.display = okTipo ? '' : 'none';
     });
@@ -5685,7 +5697,10 @@ document.addEventListener('DOMContentLoaded', ()=>{
 
 
   /* ======== FILTRO INICIAL (Todos) ======== */
-  filtrarTudo({ tipo: 'all' });
+  const tipoInicial = (filterBar.querySelector('.fbtn.is-active')?.dataset.filter || 'all');
+  if (!document.body.classList.contains('solo')) {
+    filtrarTudo({ tipo: tipoInicial, vendido: tipoInicial === 'vendido' });
+  }
 
 });
 </script>
