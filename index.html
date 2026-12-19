@@ -4127,13 +4127,16 @@ Ver fotos
     const data = value => /^\d{4}-\d{2}-\d{2}$/.test(value || '') ? value : '';
     function chave(card) {
       const d = card.dataset;
-      const reduzido = d.reduziu === 'true';
-      const reducao = reduzido ? data(d.reduced) : '';
-      const publicacao = filtro === 'reduziu' ? '' : data(d.added);
-      const recente = [publicacao, reducao].sort().pop();
-      if (recente) return [2, recente, Number(d.reducedOrder || 0), Number(d.order || 0)];
-      if (reduzido && d.reducedOrder) return [1, '', Number(d.reducedOrder), Number(d.order || 0)];
-      return [0, '', 0, Number(d.order || 0)];
+      const ordem = Number(d.order || 0);
+      if (filtro === 'reduziu') {
+        const reduzido = d.reduziu === 'true';
+        const reducao = reduzido ? data(d.reduced) : '';
+        const ordemReducao = reduzido ? Number(d.reducedOrder || 0) : 0;
+        return [reducao ? 2 : (ordemReducao ? 1 : 0), reducao, ordemReducao, ordem];
+      }
+      // Todos e categorias: somente publicação, sem influência das reduções.
+      const publicacao = data(d.added);
+      return [publicacao ? 1 : 0, publicacao, 0, ordem];
     }
     cards.sort((a,b) => {
       const x = chave(a), y = chave(b);
